@@ -16,19 +16,21 @@ public class ArrayUtilities {
         if (srcStart < 0 || dstStart < 0) {
             return false;
         }
-        if (srcStart + length >= src.length || dstStart + length >= dst.length) {
+        if (srcStart + length > src.length || dstStart + length > dst.length) {
             return false;
         }
 
         int[] temp = new int[length];
+        // Loop Invariant: temp[0, i) = src[srcStart, srcStart + i)
         for (int i = 0; i < length; i++) {
             temp[i] = src[srcStart + i];
         }
 
+        // Loop Invariant: dst[dstStart, dstStart + i) = temp[0, i)
         for (int i = 0; i < length; i++) {
             dst[dstStart + i] = temp[i];
         }
-        return true; // document loop invariante with comments PLSSS!!!!
+        return true;
     }
 
     /**
@@ -46,18 +48,25 @@ public class ArrayUtilities {
             return false;
         }
 
-        if (srcI + height < src.length || dstI + height < dst.length) {
+        if (srcI + height > src.length || dstI + height > dst.length) {
             return false;
         }
 
+        // Loop Invariant: For all rows k in [0, i), srcJ + width <= src[srcI + k].length and
+        // dstJ + width <= dst[dstI + k].length
         for (int i = 0; i < height; i++) {
-            if (srcJ + width < src[srcI + i].length || dstJ + width < dst[dstJ + i].length) {
+            if (srcJ + width > src[srcI + i].length || dstJ + width > dst[dstI + i].length) {
                 return false;
             }
         }
 
+        // Loop Invariant: For all rows k in [0, i), the values in
+        // src[srcI + k][srcJ, srcJ + width) is equals to the values in
+        // dst[dstI + k][dstJ, dstJ + width)
         for (int i = 0; i < height; i++) {
-            copyRange(src[srcI + i], srcJ, dst[dstI + i], dstJ, width);
+            if (!copyRange(src[srcI + i], srcJ, dst[dstI + i], dstJ, width)) {
+                return false;
+            }
         }
         return true;
     }
